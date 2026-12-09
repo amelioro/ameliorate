@@ -42,7 +42,7 @@ Frontend:
 - [zustand](https://github.com/pmndrs/zustand) - component state management
 - [tailwind](https://tailwindcss.com/) - styling (deprecating [emotion](https://emotion.sh/docs/introduction))
 - [material ui](https://mui.com/) - theming, component library
-- [react query](https://react-query.tanstack.com/) - querying api
+- [react query](https://tanstack.com/query/latest) - querying api
 - [react hook form](https://react-hook-form.com/) - form validation
 
 ## Contributing
