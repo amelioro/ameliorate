@@ -64,6 +64,32 @@ function parseRawJson(raw: string): unknown {
   }
 }
 
+function convertDateStringsToDates(obj: unknown): unknown {
+  if (obj === null || obj === undefined) return obj;
+
+  if (typeof obj === "string") {
+    const date = new Date(obj);
+    if (!isNaN(date.getTime())) {
+      return date;
+    }
+    return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map((item) => convertDateStringsToDates(item));
+  }
+
+  if (typeof obj === "object") {
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+      result[key] = convertDateStringsToDates(value);
+    }
+    return result;
+  }
+
+  return obj;
+}
+
 function parseUsers(): z.infer<typeof usersSchema> {
   const usersString = process.env.AMELIORATE_USERS;
   if (!usersString) {
@@ -144,7 +170,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     Authorization: `Bearer ${pat}`,
   };
 
-  const queryInput = encodeURIComponent(JSON.stringify({ json: forwardedArgs }));
+  const queryInput = encodeURIComponent(JSON.stringify({ json: convertDateStringsToDates(forwardedArgs) }));
   const url =
     tool.procedureType === "query"
       ? `${BASE}/api/trpc/${procedurePath}?input=${queryInput}` // query-type procedures expect input via query string
@@ -153,7 +179,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const res = await fetch(url, {
     method: tool.procedureType === "query" ? "GET" : "POST",
     headers,
-    body: tool.procedureType === "query" ? undefined : JSON.stringify({ json: forwardedArgs }),
+    body: tool.procedureType === "query" ? undefined : JSON.stringify({ json: convertDateStringsToDates(forwardedArgs) }),
   });
 
   const text = await res.text();
