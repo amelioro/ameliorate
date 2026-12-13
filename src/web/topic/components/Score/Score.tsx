@@ -73,7 +73,12 @@ export const Score = ({ graphPartId }: ScoreProps) => {
   const hoverCircle = isComparing ? (
     <ScoreCompare userScores={userScores} />
   ) : canEdit ? (
-    <ScoreSelect username={myUsername} graphPartId={graphPartId} onSelect={handleScoreSelected} />
+    <ScoreSelect
+      username={myUsername}
+      graphPartId={graphPartId}
+      currentScore={userScores[myUsername] ?? "-"}
+      onSelect={handleScoreSelected}
+    />
   ) : undefined;
   const isInteractive = hoverCircle !== undefined;
 
@@ -161,12 +166,20 @@ export const Score = ({ graphPartId }: ScoreProps) => {
       >
         <CircleDiv circleDiameter={circleDiameter * zoomRatio}>{hoverCircle}</CircleDiv>
 
-        {/* second button here because we want Pie to display in front of everything except the button... user isn't supposed to know there's two */}
-        <ScoreButton
-          onClick={() => setSelected(!selected)}
-          userScores={userScores}
-          aggregationMode={aggregationMode}
-          zoomRatio={zoomRatio}
+        {/*
+          Inert spacer sized like the main button. The popper's box is determined by its in-flow
+          content, and the popper is positioned relative to that box being centered on the main
+          button, so the box needs to keep the button's size even though the button itself is not
+          duplicated in the portal (duplicating it caused it to flicker when hovered, since the
+          portal copy's hover state differed from the main button's).
+        */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none"
+          style={{
+            width: `${buttonDiameterRem * zoomRatio}rem`,
+            height: `${buttonDiameterRem * zoomRatio}rem`,
+          }}
         />
       </ScorePopper>
     </>

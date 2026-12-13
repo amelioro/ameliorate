@@ -11,10 +11,11 @@ import { getScoreColor } from "@/web/topic/utils/score";
 interface Props {
   username: string;
   graphPartId: string;
+  currentScore: DisplayScore;
   onSelect: () => void;
 }
 
-export const ScoreSelect = ({ username, graphPartId, onSelect }: Props) => {
+export const ScoreSelect = ({ username, graphPartId, currentScore, onSelect }: Props) => {
   const theme = useTheme();
 
   const data: Data<CustomDataEntry> = possibleDisplayScores.map((score) => {
@@ -23,7 +24,10 @@ export const ScoreSelect = ({ username, graphPartId, onSelect }: Props) => {
 
     return {
       value: 1,
-      color: paletteColor.main,
+      // the currently-selected score uses its dark shade by default (the same shade hovered
+      // segments use) so the current value is still visible now that the center button is not
+      // duplicated in the popper
+      color: score === currentScore ? paletteColor.dark : paletteColor.main,
       hoverColor: paletteColor.dark,
       key: score,
     };
