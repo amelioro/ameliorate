@@ -1,4 +1,5 @@
-import { type ButtonProps } from "@mui/material";
+import { useTheme } from "@emotion/react";
+import { type ButtonProps, type PaletteColor } from "@mui/material";
 import { MouseEventHandler, forwardRef } from "react";
 
 import { StyledButton } from "@/web/topic/components/Score/ScoreButton.styles";
@@ -50,8 +51,12 @@ export const ScoreButton = forwardRef<HTMLButtonElement, ScoreButtonProps>(
     const showComparisonPie = aggregating && aggregationMode === "average";
     const scoreMeaning = getScoreMeaning(numPerspectives, aggregationMode);
 
+    const theme = useTheme();
+
     const buttonScore = getDisplayScore(Object.values(userScores), aggregationMode);
-    const scoreColor = getScoreColor(buttonScore, scoreMeaning) as ButtonProps["color"]; // not sure how to type this without type assertion, while still being able to access palette with it
+    const scoreColorName = getScoreColor(buttonScore, scoreMeaning);
+    const scoreColor = scoreColorName as ButtonProps["color"]; // not sure how to type this without type assertion, while still being able to access palette with it
+    const scorePaletteColor = theme.palette[scoreColorName] as PaletteColor; // not sure how to guarantee this type, since palette has non-PaletteColor keys
 
     return (
       <>
@@ -60,6 +65,9 @@ export const ScoreButton = forwardRef<HTMLButtonElement, ScoreButtonProps>(
           {...restProps}
           variant="contained"
           color={scoreColor}
+          // no hover color change: the score popper appears in front of this button on
+          // hover/click, so darkening on hover and then swapping to the popper flickered
+          sx={{ "&:hover": { backgroundColor: scorePaletteColor.main } }}
           onClick={onClick}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
